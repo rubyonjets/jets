@@ -1,15 +1,15 @@
 describe Jets::Shim::Config do
-  let :config do
-    described_class.instance
-  end
-  before(:each) do
-    config.flush_cache # unmemoize :framework?
-  end
+  describe "#framework" do
+    around do |example|
+      Jets::Framework.flush_cache
+      example.run
+    ensure
+      Jets::Framework.flush_cache
+    end
 
-  describe "config" do
-    it "Rails" do
+    it "detects Rails from the application's Gemfile" do
       Dir.chdir("spec/fixtures/shim/frameworks/rails") do
-        expect(config.rails?).to be true
+        expect(described_class.instance.framework).to eq("rails")
       end
     end
   end
