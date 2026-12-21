@@ -23,7 +23,7 @@ module Jets::Remote
       if object.exists?
         dest = "#{Jets.build_root}/docker/Dockerfile"
         FileUtils.mkdir_p(File.dirname(dest))
-        object.download_file(dest)
+        download_object(object, dest)
         if @command.split(":").last == "dockerfile"
           log.info "Dockerfile at: #{dest}"
         else
@@ -55,11 +55,23 @@ module Jets::Remote
       dest = "#{Jets.build_root}/templates/#{path}"
       log.debug "Download: #{dest}"
       FileUtils.mkdir_p(File.dirname(dest))
-      object.download_file(dest)
+      download_object(object, dest)
     end
 
     def sig
       Jets::Remote::Runner.sig
+    end
+
+    private
+
+    def download_object(object, dest)
+      # Older Jets 6 bundles predate TransferManager (aws-sdk-s3 1.197).
+      if defined?(Aws::S3::TransferManager)
+        @transfers ||= Aws::S3::TransferManager.new(client: object.client)
+        @transfers.download_file(dest, bucket: object.bucket_name, key: object.key)
+      else
+        object.download_file(dest)
+      end
     end
   end
 end
