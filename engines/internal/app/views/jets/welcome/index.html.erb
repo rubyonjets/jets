@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jets is running</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080e1b;
+      color: #f9faff;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    .sky {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 71% 43%, #252244, #10182d 36%, transparent 72%);
+      mask-image: linear-gradient(90deg, transparent, black 25%, black 75%, transparent);
+    }
+    .sky::before, .sky::after { content: ""; position: absolute; inset: 0; }
+    .sky::before {
+      background:
+        radial-gradient(1.4px at 41px 38px, white, transparent) 0 0 / 377px 283px,
+        radial-gradient(1px at 67px 166px, #a4c4fc, transparent) 0 0 / 209px 221px,
+        radial-gradient(1px at 152px 62px, #e0e9fa, transparent) 0 0 / 253px 263px,
+        radial-gradient(1.6px at 224px 114px, white, transparent) 0 0 / 433px 353px,
+        radial-gradient(1.5px at 108px 241px, #a6a4ed, transparent) 0 0 / 283px 273px,
+        radial-gradient(1px at 315px 165px, white, transparent) 0 0 / 339px 397px;
+      opacity: .8;
+    }
+    .sky::after {
+      top: 81%;
+      width: 146%;
+      left: -23%;
+      height: 75%;
+      background: radial-gradient(ellipse 52% 28% at 52% 0, #292340, #10182d 45%, #080e1b 92%);
+      border-radius: 50%;
+      box-shadow: 0 -1px 0 #f0858288, 0 -4px 15px #fd63512b, 0 -12px 52px #ff5f6030;
+    }
+    .page {
+      width: min(1120px, 85%);
+      margin: auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+    }
+    header, footer, nav, a, .runtime, .status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    header { justify-content: space-between; padding: 34px 0; }
+    a { gap: 7px; color: #c6cddd; text-decoration: none; font-size: 15px; font-weight: 500; }
+    a:hover, a:focus-visible { color: white; text-decoration: underline; text-underline-offset: 4px; }
+    .status { justify-content: flex-start; padding-left: 4px; gap: 12px; font: 600 13px/1.5 ui-monospace, monospace; color: #c4d2e6; text-transform: uppercase; letter-spacing: .1em; }
+    .status::before {
+      content: "";
+      height: 9px;
+      width: 9px;
+      border-radius: 50%;
+      background: #55e5b3;
+      box-shadow: 0 0 0 5px #55e5b31a;
+    }
+    main { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 48px 0 98px; }
+    <%= render "jets/brand" %>
+    .cloud {
+      width: 36%;
+      max-width: 48svh;
+      aspect-ratio: 500 / 392;
+      margin-right: 4%;
+      background-position: left;
+      background-size: 200% 100%;
+    }
+    h1 { margin: 20px 0; font-size: clamp(42px, 5.7vw, 78px); line-height: 1.1; letter-spacing: -.065em; }
+    h1 span { color: #ff4658; }
+    p { margin: 0; max-width: 32ch; text-wrap: balance; color: #b6bfd5; font-size: 19px; line-height: 1.6; }
+    p code { color: #fff; font-size: .88em; }
+    .guide {
+      width: fit-content;
+      color: #fff;
+      font-weight: 650;
+      padding: 14px 21px;
+      gap: 18px;
+      margin-top: 32px;
+      border-radius: 9px;
+      background: #da263d;
+      box-shadow: inset 0 1px 0 #ffffff35, 0 6px 24px #d1264220;
+    }
+    .guide:hover { background: #ed364a; text-decoration: none; }
+    footer { justify-content: space-between; flex-wrap: wrap; padding: 26px 0 34px; }
+    .runtime { color: #a7b2c9; font: 14px/1.5 ui-monospace, monospace; }
+    .runtime span + span { border-left: 1px solid #ffffff30; padding-left: 24px; }
+    @media (max-width: 900px) {
+      p { font-size: 17px; max-width: 29ch; }
+    }
+    @media (max-width: 720px) {
+      .sky { mask-image: none; }
+      .sky::after { top: 86%; width: 260%; left: -80%; }
+      .page { width: 88%; }
+      header { padding: 24px 0; gap: 10px; }
+      nav { gap: 16px; }
+      a { font-size: 14px; }
+      header svg { display: none; }
+      main { flex-direction: column-reverse; justify-content: center; padding: 24px 0 44px; text-align: center; }
+      .logo { width: 86px; }
+      .cloud { width: min(58%, 205px); max-width: none; margin: 0 auto 30px; }
+      h1 { margin: 15px 0; font-size: clamp(36px, 11vw, 55px); }
+      .guide { margin: 24px auto 0; }
+      .status { justify-content: center; font-size: 11px; }
+      p { margin: auto; font-size: 16px; }
+      footer { flex-direction: column; gap: 16px; padding: 20px 0; }
+      .runtime { font-size: 12px; gap: 14px; }
+      .runtime span + span { padding-left: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="page">
+    <header>
+      <div class="logo" role="img" aria-label="Jets"></div>
+      <nav aria-label="Resources">
+        <a href="https://rubyonjets.com/docs/v7/">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>
+          Docs
+        </a>
+        <a href="https://rubyonjets.com/docs/v7/reference/">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 5L11 12L4 19M13 19H21"/></svg>
+          CLI reference
+        </a>
+      </nav>
+    </header>
+    <main>
+      <div>
+        <div class="status"><%= @on_lambda ? "Deployed to AWS Lambda" : "Local server" %></div>
+        <h1>Jets is running<span>.</span></h1>
+        <p>To change this page, set the root route in <code>config/routes.rb</code>.</p>
+        <a class="guide" href="https://rubyonjets.com/docs/v7/intro/routing/">
+          Build your first route
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H20M13 5L20 12L13 19"/></svg>
+        </a>
+      </div>
+      <div class="cloud" aria-hidden="true"></div>
+    </main>
+    <footer>
+      <div class="runtime"><span>Jets <%= Jets.version %></span><span>Ruby <%= RUBY_VERSION %></span></div>
+      <% if @show_info %>
+        <nav aria-label="Local tools">
+          <a href="/jets/info/routes">Routes</a>
+          <a href="/jets/info/properties">Properties</a>
+        </nav>
+      <% end %>
+    </footer>
+  </div>
+</body>
+</html>

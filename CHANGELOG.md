@@ -1,7 +1,12 @@
-# Change Log
+# Jets Changelog
 
-All notable changes to this project will be documented in this file.
-This project *loosely tries* to adhere to [Semantic Versioning](http://semver.org/).
+## [7.0.0.rc.1] - 2026-12-22
+
+**The Return of the Ruby Serverless Framework**
+
+[What's new in Jets 7](https://rubyonjets.com/docs/v7/whats-new/) ·
+[Release notes](https://rubyonjets.com/docs/v7/releases/) ·
+[Migration guide](https://rubyonjets.com/docs/v7/migration/)
 
 ## [6.0.7] - 2026-12-22
 - Fix S3 deprecation warnings when downloading build artifacts. Older AWS SDK versions remain supported.
@@ -48,6 +53,30 @@ This project *loosely tries* to adhere to [Semantic Versioning](http://semver.or
 * Jets Exec REPL
 * Release History and Rollback Ability
 * Events
+
+## [5.0.18] - 2026-10-29
+
+- require jets-api 0.2.4 or newer to check only resolved application gems
+- allow gem releases on Ruby 4 without loading the Jets runtime
+
+## [5.0.17] - 2025-10-11
+
+- fix crash on deploy if parent stack exists but ApiGateway does not exist yet
+- extract method for request_context so it can be mocked more easily in tests
+- reset Dotenv vars when building/deploying so that remote variables are included
+- use Dotenv.parse to ensure all variables are returned
+- payload may be nil when invoking a Lambda function
+
+## [5.0.16] - 2025-10-11
+- update dependency jets-api 0.2.2
+
+## [5.0.15] - 2025-10-11
+- update jets-api 0.2.1 dependency
+- require logger super early
+- require logger and mutex_m dependency
+- add activemodel 7.0.8 dependency
+- update to transfer manager upload file to remove deprecation warning
+- update GEM_REGEXP match -gnu for Gemfile.lock rewrite
 
 ## [5.0.14] - 2024-05-20
 - [#719](https://github.com/rubyonjets/jets/pull/719) Support for s3 event sns configuration
@@ -1269,7 +1298,7 @@ Breaking Changes:
 - add versions to gemspec dependencies
 
 ## [0.6.1]
-- only prewarm if Jets::PreheatEvent.warm available
+- only prewarm if Jets::PreheatJob.warm available
 
 ## [0.6.0]
 - fine grain iam policy abilities: pull request #13 from tongueroo/iam-policy

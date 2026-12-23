@@ -1,0 +1,75 @@
+require "spec_helper"
+
+RSpec.describe <%= class_name %>Job do
+<%- case options[:type] -%>
+<%- when "scheduled" -%>
+  it "handles a scheduled event" do
+    event = {"time" => "2026-01-01T00:00:00Z"}
+    expect { described_class.perform_now(:<%= options[:name] %>, event) }
+      .to output("Scheduled run at 2026-01-01T00:00:00Z\n").to_stdout
+  end
+<%- when "sqs" -%>
+  it "handles each message in the batch" do
+    event = {"Records" => [{"messageId" => "one"}, {"messageId" => "two"}]}
+    expect { described_class.perform_now(:<%= options[:name] %>, event) }
+      .to output("one\ntwo\n").to_stdout
+  end
+<%- when "dynamodb" -%>
+  it "reads the order key for each table change" do
+    records = %w[INSERT MODIFY].map do |operation|
+      {"eventName" => operation, "dynamodb" => {"Keys" => {"id" => {"S" => "42"}}}}
+    end
+    expect { described_class.perform_now(:<%= options[:name] %>, {"Records" => records}) }
+      .to output("INSERT order 42\nMODIFY order 42\n").to_stdout
+  end
+<%- when "kinesis" -%>
+  it "decodes records in batch order" do
+    records = %w[42 43].map do |id|
+      {"kinesis" => {"data" => Base64.strict_encode64(JSON.generate(id: id))}}
+    end
+    expect { described_class.perform_now(:<%= options[:name] %>, {"Records" => records}) }
+      .to output("Stream order 42\nStream order 43\n").to_stdout
+  end
+<%- when "log" -%>
+  it "counts messages in a compressed batch and ignores control messages" do
+    group = <%= (options[:log_group] || "/orders/api").dump %>
+    invoke = lambda do |type|
+      batch = {messageType: type, logGroup: group, logEvents: [{message: "ERROR"}, {message: "ERROR"}]}
+      data = Base64.strict_encode64(Zlib.gzip(JSON.generate(batch)))
+      described_class.perform_now(:<%= options[:name] %>, {"awslogs" => {"data" => data}})
+    end
+    expect { invoke.call("CONTROL_MESSAGE") }.not_to output.to_stdout
+    expect { invoke.call("DATA_MESSAGE") }.to output("#{group} errors: 2\n").to_stdout
+  end
+<%- when "iot" -%>
+  it "reads the fields selected by the topic rule" do
+    event = {"device" => "office", "temperature" => 22}
+    expect { described_class.perform_now(:<%= options[:name] %>, event) }
+      .to output("office measured 22 C\n").to_stdout
+  end
+<%- when "sns" -%>
+  it "reads the order ID from an SNS notification" do
+    event = {"Records" => [{"Sns" => {"Message" => JSON.generate(order_id: "42")}}]}
+    expect { described_class.perform_now(:<%= options[:name] %>, event) }
+      .to output("Receipt for order 42\n").to_stdout
+  end
+<%- when "rule" -%>
+  it "reads the instance ID from the EventBridge notification" do
+    event = {"detail" => {"instance-id" => "i-0123456789abcdef0", "state" => "stopping"}}
+    expect { described_class.perform_now(:<%= options[:name] %>, event) }
+      .to output("Stopping instance i-0123456789abcdef0\n").to_stdout
+  end
+<%- when "s3" -%>
+  it "reads the uploaded object's size" do
+    event = {
+      "source" => "aws.s3", "detail-type" => "Object Created",
+      "detail" => {
+        "bucket" => {"name" => <%= options[:bucket].dump %>},
+        "object" => {"key" => "orders.csv", "size" => 23}, "reason" => "PutObject"
+      }
+    }
+    objects = described_class.perform_now(:<%= options[:name] %>, event)
+    expect(objects.first.fetch("size")).to eq(23)
+  end
+<%- end -%>
+end

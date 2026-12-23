@@ -1,58 +1,60 @@
+require "zeitwerk"
+
 module Jets
   class Autoloaders
+    class GemInflector < Zeitwerk::Inflector
+      def camelize(basename, _abspath)
+        map = {
+          io: "IO",
+          version: "VERSION"
+        }
+        map[basename.to_sym] || super
+      end
+    end
+
     # for jets gem itself
     class Gem
-      class << self
-        extend Memoist
-
-        def loader
-          loader = Zeitwerk::Loader.new
-          loader.tag = "jets.gem"
-          loader.inflector = Inflector.new
-          loader.push_dir(lib)
-          loader.do_not_eager_load(do_not_eager_load)
-          loader.ignore(ignore_paths) # loader.ignore requires full dir or path
-          # loader.log!
-          loader
-        end
-        memoize :loader
-
-        def setup
-          loader.setup
-        end
-
-        def lib
-          File.expand_path("#{__dir__}/../..") # jets/lib
-        end
-
-        def do_not_eager_load
-          paths = %w[]
-          paths.map { |path| "#{lib}/#{path}" } # do_not_eager_load requires full dir or path
-        end
-
-        def ignore_paths
-          # commands
-          paths = %w[
-            jets/cli/generate/templates
-            jets/cli/init/templates
-            jets/core_ext
-            jets/core_ext.rb
-            jets/overrides
-            jets/shim/template
-          ]
-          paths.map { |path| "#{lib}/#{path}" }
-        end
+      def autoloader
+        loader = Zeitwerk::Loader.new
+        loader.tag = "jets.gem"
+        loader.inflector = GemInflector.new
+        loader.push_dir(lib)
+        loader.do_not_eager_load(do_not_eager_load)
+        loader.ignore(ignore_paths) # loader.ignore requires full dir or path
+        # loader.log!
+        loader
       end
 
-      class Inflector < Zeitwerk::Inflector
-        def camelize(basename, _abspath)
-          map = {
-            cli: "CLI",
-            io: "IO",
-            version: "VERSION"
-          }
-          map[basename.to_sym] || super
-        end
+      def lib
+        File.expand_path("#{__dir__}/../..") # jets/lib
+      end
+
+      # For jets/info.rb see Jets::Info property Middleware for why we do not eager load.
+      def do_not_eager_load
+        paths = %w[
+          jets/info.rb
+          jets/spec_helpers
+          jets/spec_helpers.rb
+          jets/commands
+          jets/generators
+          jets/generators.rb
+        ]
+        paths.map { |path| "#{lib}/#{path}" } # do_not_eager_load requires full dir or path
+      end
+
+      def ignore_paths
+        # commands
+        paths = %w[
+          jets/application/dummy_config.rb
+          jets/application/dummy_erb_compiler.rb
+          jets/core_ext
+          jets/core_ext.rb
+          jets/generator
+          jets/overrides
+          jets/generators/jets/app/ignore
+          jets/tasks.rb
+        ]
+        paths.map { |path| "#{lib}/#{path}" }
       end
     end
   end

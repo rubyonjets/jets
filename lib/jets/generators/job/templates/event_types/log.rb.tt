@@ -1,0 +1,12 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  log_event <%= (options[:log_group] || "/orders/api").dump %>, filter_pattern: "ERROR"
+
+  def <%= options[:name] %>
+    batch = log_event
+    return unless batch["messageType"] == "DATA_MESSAGE"
+
+    puts "#{batch.fetch("logGroup")} errors: #{batch.fetch("logEvents").size}"
+  end
+end
+<% end -%>

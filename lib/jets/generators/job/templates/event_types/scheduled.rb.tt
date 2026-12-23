@@ -1,0 +1,9 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  rate "1 day"
+
+  def <%= options[:name] %>
+    puts "Scheduled run at #{event.fetch("time")}"
+  end
+end
+<% end -%>

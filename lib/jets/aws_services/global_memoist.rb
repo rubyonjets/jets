@@ -1,30 +1,9 @@
-# We cache the clients globally to avoid re-instantiating them again after the initial Lambda cold start.
-#
-# Based on: https://hashrocket.com/blog/posts/implementing-a-macro-in-ruby-for-memoization
-# Except we use a global variable for the cache. So we'll use the same client across
-# all instances as well as across Lambda executions after the cold-start. Example:
-#
-#   class Foo
-#     def s3
-#       Aws::S3::Client.new
-#     end
-#     global_memoize :s3
-#   end
-#
-#   foo1 = Foo.new
-#   foo2 = Foo.new
-#   foo1.s3
-#   foo2.s3 # same client as foo1
-#
-# A prewarmed request after a cold-start will still use the same s3 client instance since it uses the
-# global variable $__memo_methods as the cache.
-#
+# Reuse clients across instances and warm Lambda invocations.
+# Passing true refreshes the cached client for subsequent calls.
 module Jets::AwsServices
   module GlobalMemoist
-    def reset_cache!
-      $__memo_methods = {}
-    end
-    extend self
+    CLIENTS = {}
+    private_constant :CLIENTS
 
     def self.included(klass)
       klass.extend(Macros)
@@ -39,11 +18,10 @@ module Jets::AwsServices
         mod.class_eval do
           methods.each do |method|
             define_method(method) do |skip_cache = false|
-              $__memo_methods ||= {}
-              if $__memo_methods.include?(method) && !skip_cache
-                $__memo_methods[method]
+              if CLIENTS.include?(method) && !skip_cache
+                CLIENTS[method]
               else
-                $__memo_methods[method] = super()
+                CLIENTS[method] = super()
               end
             end
           end
@@ -54,6 +32,7 @@ module Jets::AwsServices
       def global_memoize_class_method(*methods)
         singleton_class.class_eval do
           include GlobalMemoist
+
           global_memoize(*methods)
         end
       end

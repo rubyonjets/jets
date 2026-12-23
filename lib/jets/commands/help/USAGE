@@ -1,0 +1,7 @@
+The Jets CLI delegates these commands to Ruby.
+
+  new          Create a new application
+  generate     Generate application code
+  console      Start the console
+  server       Start the local server for an API project
+  routes       List application routes

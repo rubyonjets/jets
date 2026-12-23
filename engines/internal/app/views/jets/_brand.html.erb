@@ -1,0 +1,14 @@
+    .logo, .cloud {
+      background: url("data:image/png;base64,<%= Jets::ApplicationController.logo %>") center / contain no-repeat;
+      filter: brightness(1.22);
+    }
+    .logo { width: 106px; aspect-ratio: 1000 / 392; }
+    /* Keep the red cloud and turn just the lettering white. */
+    .logo::after {
+      content: "";
+      display: block;
+      height: 100%;
+      background: inherit;
+      clip-path: inset(0 0 0 50%);
+      filter: brightness(0) invert(1);
+    }

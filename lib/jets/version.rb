@@ -1,3 +1,3 @@
 module Jets
-  VERSION = "6.0.7"
+  VERSION = "7.0.0.rc.1"
 end

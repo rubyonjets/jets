@@ -1,0 +1,12 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  dynamodb_event <%= (options[:table] || "orders").dump %>
+
+  def <%= options[:name] %>
+    event.fetch("Records").each do |record|
+      id = record.dig("dynamodb", "Keys", "id", "S")
+      puts "#{record.fetch("eventName")} order #{id}"
+    end
+  end
+end
+<% end -%>

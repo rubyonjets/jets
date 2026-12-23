@@ -1,0 +1,49 @@
+<% content_for :style do %>
+    .properties { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+    dl, ol { margin: 0; }
+    dl > div { display: grid; grid-template-columns: 148px 1fr; padding: 16px 24px; gap: 12px; border-top: 1px solid var(--line); }
+    dt { color: var(--muted); font-size: 15px; }
+    dd { margin: 0; }
+    ol { padding: 14px 24px 14px 60px; border-top: 1px solid var(--line); list-style: decimal-leading-zero; }
+    li { padding: 4px 0 4px 8px; }
+    li::marker { color: #91a3c2; font: 13px var(--mono); }
+    @media (max-width: 960px) {
+      .properties { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      dl > div { grid-template-columns: 1fr; padding: 13px 18px; gap: 4px; }
+      ol { padding-left: 46px; padding-right: 18px; }
+    }
+<% end %>
+
+<div class="heading">
+  <div>
+    <h1>Properties</h1>
+    <p>Runtime details and middleware for this app.</p>
+  </div>
+</div>
+<div class="properties">
+  <section class="panel">
+    <h2>Runtime</h2>
+    <dl>
+      <% @properties.each do |name, value| %>
+        <div>
+          <dt><%= name %></dt>
+          <dd><code><%= value %></code></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+  <div>
+    <% @lists.each do |name, entries| %>
+      <section class="panel">
+        <h2><%= name %> <span class="count"><%= entries.size %></span></h2>
+        <ol>
+          <% entries.each do |entry| %>
+            <li><code><%= entry %></code></li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+source "https://rubygems.org"
+
+<%- if ENV["JETS_FRAMEWORK_GEMFILE"] -%>
+gem "jets", path: <%= Gem.loaded_specs.fetch("jets").full_gem_path.inspect %>
+<%- elsif Gem::Version.new(Jets::VERSION).prerelease? -%>
+gem "jets", "<%= Jets::VERSION %>"
+<%- else -%>
+gem "jets", "~> <%= Jets::VERSION %>"
+<%- end -%>
+gem "benchmark"
+
+<%- if options[:mode] != 'job' && !options[:database].nil? -%>
+<%= database_gemfile_entry %>
+<%- end -%>
+gem "zeitwerk", ">= 2.6.12"
+
+# development and test groups are not bundled as part of the deployment
+group :development, :test do
+  gem "irb", require: false
+  gem 'byebug', platforms: [:mri, :windows]
+<%- unless options[:mode] == 'job' -%>
+  gem 'rack'
+  gem 'puma'
+<%- end -%>
+end
+
+group :test do
+  gem 'rspec'
+end

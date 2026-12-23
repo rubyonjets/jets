@@ -12,8 +12,6 @@ module Jets
         commands
         internal
         support
-        Dockerfile
-        Dockerfile.base
         Gemfile
         Gemfile.lock
         Guardfile

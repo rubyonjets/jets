@@ -1,0 +1,63 @@
+#!/usr/bin/env ruby
+# Build from a throwaway Git index so the fixture never changes a developer's
+# checkout. Include both tracked and untracked inputs that must stay local.
+require "fileutils"
+require "open3"
+require "rubygems/package"
+require "tmpdir"
+
+Dir.chdir(File.expand_path("..", __dir__))
+files, status = Open3.capture2("git", "ls-files", "-z", "--", "lib", "engines/internal", "README.md", "LICENSE.txt")
+abort "Cannot read the tracked framework files" unless status.success?
+expected = files.split("\0").sort
+
+Dir.mktmpdir("jets-package-") do |dir|
+  (expected + ["jets.gemspec"]).each do |file|
+    abort "Expected a regular framework file at #{file}" unless File.file?(file) && !File.symlink?(file)
+    dest = File.join(dir, file)
+    FileUtils.mkdir_p(File.dirname(dest))
+    FileUtils.copy_file(file, dest)
+  end
+
+  Dir.chdir(dir) do
+    FileUtils.mkdir_p("vendor")
+    File.write("vendor/tracked.txt", "local build input")
+    File.write("local-notes.txt", "developer notes")
+    system("git", "init", "--quiet", exception: true)
+    system("git", "add", "--force", ".", exception: true)
+    File.write("vendor/local.txt", "untracked vendor input")
+    File.write("lib/local.txt", "untracked source input")
+    output, result = Open3.capture2e("gem", "build", "jets.gemspec", "-o", "jets.gem")
+    abort output unless result.success?
+
+    package = Gem::Package.new("jets.gem")
+    abort "Unexpected CLI executable" unless package.spec.executables.empty?
+    abort "Gateway SDK dependency" if package.spec.runtime_dependencies.any? { |dep| dep.name == "aws-sdk-apigateway" }
+    package.extract_files("unpacked")
+    actual = Dir.chdir("unpacked") do
+      Dir.glob("**/*", File::FNM_DOTMATCH).select { |file| File.file?(file) }.sort
+    end
+    abort "Unexpected gem contents" unless actual == expected
+    actual.each do |file|
+      abort "Content changed in #{file}" unless FileUtils.compare_file(file, File.join("unpacked", file))
+    end
+    puts "Verified #{actual.size} tracked files, no executable, no vendor or local files"
+
+    # Each forbidden input must independently stop a normal gem build.
+    %w[lib/jets/builders/packager.rb lib/jets/command/api_helpers.rb
+      lib/jets/commands/deploy/deploy_command.rb lib/jets/cfn/upload.rb
+      engines/internal/.env.local lib/vendor/tool.rb lib/extra.zip lib/linked.rb].each do |file|
+      FileUtils.mkdir_p(File.dirname(file))
+      if file == "lib/linked.rb"
+        File.symlink("jets.rb", file)
+      else
+        File.write(file, "local fixture")
+      end
+      system("git", "add", "--force", "--", file, exception: true)
+      output, result = Open3.capture2e("gem", "build", "jets.gemspec", "-o", "unexpected.gem")
+      abort "Expected build to reject #{file}" if result.success? || !output.include?("Unexpected Jets package input: #{file}")
+      system("git", "rm", "--quiet", "--force", "--", file, exception: true)
+    end
+    puts "Verified rejection of tracked deployer files, local inputs and symlinks"
+  end
+end

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= @page_title %> · Jets</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --line: #ffffff19;
+      --muted: #aab8cf;
+      --accent: #ff5064;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #f9faff;
+      background: #080e1b radial-gradient(ellipse at 70% 0, #22213e, #10182d 36%, transparent 76%) fixed;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 330px;
+      z-index: -1;
+      opacity: .65;
+      background:
+        radial-gradient(1.3px at 41px 38px, white, transparent) 0 0 / 377px 283px,
+        radial-gradient(1px at 67px 166px, #a4c4fc, transparent) 0 0 / 209px 221px,
+        radial-gradient(1px at 152px 62px, #e0e9fa, transparent) 0 0 / 253px 263px;
+      mask-image: linear-gradient(black, transparent);
+    }
+    <%= render "jets/brand" %>
+    header, main { width: min(1120px, 88%); margin: auto; }
+    header, nav, .heading, h2 { display: flex; align-items: center; }
+    header { gap: 24px; border-bottom: 1px solid var(--line); }
+    .environment { color: #c4d2e6; font: 13px var(--mono); overflow-wrap: anywhere; }
+    .environment::before {
+      content: ""; display: inline-block; margin: 0 10px 1px 0;
+      width: 7px; height: 7px; border-radius: 50%; background: #55e5b3;
+      box-shadow: 0 0 0 4px #55e5b31a;
+    }
+    nav { margin-left: auto; gap: 30px; }
+    nav a { color: var(--muted); font-weight: 550; text-decoration: none; padding: 32px 0; border-bottom: 2px solid transparent; }
+    nav a:hover, nav a[aria-current="page"] { color: white; }
+    nav a[aria-current="page"] { border-color: var(--accent); }
+    :focus-visible { outline: 2px solid #9abfff; outline-offset: 4px; }
+    main { padding: clamp(32px, 5vw, 64px) 0; }
+    .heading { justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+    h1 { font-size: clamp(36px, 5vw, 52px); letter-spacing: -.055em; margin: 0; line-height: 1.1; }
+    h1::after { content: "."; color: var(--accent); }
+    h2 { font-size: 18px; letter-spacing: -.02em; gap: 12px; margin: 0; padding: 18px 24px; background: #ffffff04; }
+    p { margin: 10px 0 0; color: var(--muted); }
+    code { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; }
+    .panel { background: #10192b; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .panel + .panel { margin-top: 24px; }
+    .count { color: var(--muted); font: 13px var(--mono); }
+    @media (max-width: 700px) {
+      header { gap: 12px; }
+      nav { gap: 18px; }
+      nav a { font-size: 14px; padding: 22px 0; }
+      .environment { display: none; }
+      .logo { width: 80px; }
+      h2 { padding: 15px 18px; }
+      .heading { margin-bottom: 20px; }
+    }
+    <%= yield :style %>
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="/" aria-label="Application home"></a>
+    <span class="environment"><%= Jets.env %></span>
+    <nav aria-label="Jets tools">
+      <% %w[Routes Properties].each do |page| %>
+        <a href="/jets/info/<%= page.downcase %>" aria-current="<%= page == @page_title ? "page" : "false" %>"><%= page %></a>
+      <% end %>
+    </nav>
+  </header>
+  <main><%= yield %></main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  iot_event "SELECT device, temperature FROM 'office/thermostat'"
+
+  def <%= options[:name] %>
+    puts "#{event.fetch("device")} measured #{event.fetch("temperature")} C"
+  end
+end
+<% end -%>

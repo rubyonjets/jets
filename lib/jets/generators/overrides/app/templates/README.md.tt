@@ -1,0 +1,41 @@
+# <%= @project_name %>
+
+Use the Jets 7 CLI with Ruby <%= RUBY_VERSION %> and Bundler. Run the
+following commands from the project directory. Local development works
+without AWS credentials or a Jets login.
+
+    bundle install
+<%- unless options[:mode] == "job" -%>
+    jets routes
+    jets server -b 127.0.0.1 -p 8888
+
+Open <http://127.0.0.1:8888/up> to check that the app is running.
+Add new routes above the catch-all in config/routes.rb.
+<%- else -%>
+    jets generate job Digest --type scheduled
+
+Edit app/jobs/digest_job.rb to choose a schedule and implement your job.
+<%- end -%>
+
+## Run the tests
+
+    bundle exec rspec
+
+<%- if options[:mode] != "job" -%>
+The first example calls `/up` through the Lambda Function URL handler.
+<%- end -%>
+Each generated job includes an example in spec/jobs. Replace the sample
+events and expectations as you build your app. CI fails if it finds no
+examples.
+
+## Deploy to a development account
+
+Select the AWS profile and region for a new environment. Check the
+destination before deploying. The deployment creates billable resources.
+
+    aws sts get-caller-identity
+    jets gems:check
+    jets deploy
+    jets info
+
+[Jets 7 guides](https://rubyonjets.com/docs/v7/)

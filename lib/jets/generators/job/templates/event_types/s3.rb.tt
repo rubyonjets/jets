@@ -1,0 +1,11 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  s3_event <%= options[:bucket].dump %>
+
+  def <%= options[:name] %>
+    s3_objects.each do |object|
+      Jets.logger.info("Received an S3 upload of #{object.fetch("size")} bytes")
+    end
+  end
+end
+<% end -%>

@@ -1,0 +1,105 @@
+<% content_for :style do %>
+    .search { position: relative; width: min(320px, 100%); }
+    .search svg { position: absolute; top: 14px; left: 15px; color: var(--muted); pointer-events: none; }
+    input {
+      width: 100%; padding: 12px 14px 12px 44px; border: 1px solid #ffffff30;
+      border-radius: 10px; background: #080e1b80; font: inherit; color: inherit;
+    }
+    input::placeholder { color: var(--muted); }
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    th, td { padding: 20px 24px; text-align: left; overflow-wrap: anywhere; }
+    th { background: #ffffff04; color: var(--muted); font-size: 13px; font-weight: 600; }
+    th:first-child { width: 132px; }
+    th:last-child { width: 23%; }
+    td { border-top: 1px solid var(--line); font: 14px/1.6 var(--mono); color: #ccd6ea; }
+    td:nth-child(2) { color: white; font-weight: 600; }
+    td:last-child { color: var(--muted); }
+    tbody tr:hover { background: #ffffff05; }
+    .verb {
+      display: inline-block; padding: 4px 10px; color: #cbc2fc; background: #a894ff17;
+      border-radius: 6px; font-size: 13px; font-weight: 650;
+    }
+    .verb[data-method="GET"] { color: #68e5bb; background: #55e5b314; }
+    .verb[data-method="POST"] { color: #92c3ff; background: #529cff20; }
+    .verb[data-method="DELETE"] { color: #ff91a0; background: #ff50641a; }
+    .verb[data-method="PATCH"], .verb[data-method="PUT"] { color: #ffd089; background: #ffbc5617; }
+    .empty { text-align: center; padding: 36px 16px; margin: 0; }
+    @media (max-width: 840px) {
+      th, td { padding: 16px 12px; }
+      th:first-child { width: 108px; }
+    }
+    @media (max-width: 700px) {
+      .search { width: 100%; }
+      thead { position: absolute; clip-path: inset(50%); }
+      table, tbody { display: block; }
+      tr:not([hidden]) { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; padding: 18px; }
+      tr + tr { border-top: 1px solid var(--line); }
+      td { padding: 0; border: none; }
+      td:nth-child(n+3) { grid-column: 1 / -1; }
+      td:nth-child(n+3)::before { content: attr(data-label); display: inline-block; width: 64px; color: var(--muted); font: 13px system-ui; }
+    }
+<% end %>
+
+<div class="heading">
+  <div>
+    <h1>Routes</h1>
+    <p>Jets checks routes from top to bottom. The first match wins.</p>
+  </div>
+  <div class="search" hidden>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" placeholder="Filter routes" aria-label="Filter routes" autocomplete="off">
+  </div>
+</div>
+
+<% @route_sets.each do |name, routes| %>
+  <section class="panel">
+    <% if name %><h2><%= name %></h2><% end %>
+    <% if routes.empty? %>
+      <p class="empty">No routes defined. Add a route in <code>config/routes.rb</code>.</p>
+    <% else %>
+      <table aria-label="<%= name || "Application" %> routes">
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">Path</th>
+            <th scope="col">Controller#action</th>
+            <th scope="col">Prefix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% routes.each do |route| %>
+            <tr>
+              <td><span class="verb" data-method="<%= route.http_method %>"><%= route.http_method %></span></td>
+              <td><%= route.path %></td>
+              <td data-label="Action"><%= route.to.to_s %></td>
+              <td data-label="Prefix"><%= route.as.presence || "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+<% end %>
+<p class="empty panel" role="status" hidden>No matching routes.</p>
+<script>
+  (() => {
+    const main = document.currentScript.closest("main");
+    if (!main) return;
+    const rows = [...main.querySelectorAll("tbody tr")];
+    if (!rows.length) return;
+    const search = main.querySelector(".search");
+    const input = search.querySelector("input");
+    const empty = main.querySelector('[role="status"]');
+    search.hidden = false;
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      for (const row of rows) {
+        row.hidden = !row.textContent.toLowerCase().replace(/\s+/g, " ").includes(query);
+      }
+      for (const panel of main.querySelectorAll("section.panel")) {
+        panel.hidden = query !== "" && !panel.querySelector("tbody tr:not([hidden])");
+      }
+      empty.hidden = rows.some(row => !row.hidden);
+    });
+  })();
+</script>

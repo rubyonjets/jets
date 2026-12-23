@@ -1,0 +1,12 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  kinesis_event <%= (options[:stream] || "orders").dump %>
+
+  def <%= options[:name] %>
+    kinesis_data.each do |data|
+      order = JSON.parse(data)
+      puts "Stream order #{order.fetch("id")}"
+    end
+  end
+end
+<% end -%>

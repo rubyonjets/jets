@@ -1,0 +1,12 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  class_timeout 30
+  sqs_event :generate_queue
+
+  def <%= options[:name] %>
+    event.fetch("Records").each do |record|
+      puts record.fetch("messageId")
+    end
+  end
+end
+<% end -%>

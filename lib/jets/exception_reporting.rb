@@ -31,6 +31,7 @@ module Jets
 
     module Process
       extend ActiveSupport::Concern
+
       module ClassMethods
         def process(event, context, meth)
           with_exception_reporting do

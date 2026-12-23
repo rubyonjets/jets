@@ -1,0 +1,12 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  rule_event source: ["aws.ec2"],
+    detail_type: ["EC2 Instance State-change Notification"],
+    detail: {state: ["stopping"]}
+
+  def <%= options[:name] %>
+    instance = event.fetch("detail").fetch("instance-id")
+    puts "Stopping instance #{instance}"
+  end
+end
+<% end -%>

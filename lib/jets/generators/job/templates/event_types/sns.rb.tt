@@ -1,0 +1,11 @@
+<% module_namespacing do -%>
+class <%= class_name %>Job < ApplicationJob
+  sns_event <%= options[:topic] ? options[:topic].dump : ":generate_topic" %>
+
+  def <%= options[:name] %>
+    sns_events.each do |message|
+      puts "Receipt for order #{message.fetch("order_id")}"
+    end
+  end
+end
+<% end -%>

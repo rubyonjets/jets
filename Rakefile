@@ -7,8 +7,6 @@ task default: :spec
 
 RSpec::Core::RakeTask.new
 
-require_relative "lib/jets"
-
 # Thanks: https://docs.ruby-lang.org/en/2.1.0/RDoc/Task.html
 require "rdoc/task"
 require "jets/rdoc"

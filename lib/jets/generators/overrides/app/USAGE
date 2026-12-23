@@ -1,0 +1,21 @@
+## Create a Ruby app
+
+    jets new shop
+    cd shop
+    jets routes
+    jets server -b 127.0.0.1 -p 8888
+
+Open http://127.0.0.1:8888/up to check the app. Stop with Ctrl+C.
+
+## Choose a starter
+
+    jets new orders --mode api
+    jets new reports --mode job
+
+The default API starter supports HTTP endpoints, simple HTML responses
+and background work. Use job mode to omit the web handler. Add a job
+before deploying a job-only app.
+
+    cd reports
+    jets generate job Digest --type scheduled
+    bundle exec rspec
