@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 This project *loosely tries* to adhere to [Semantic Versioning](http://semver.org/).
 
+## [6.0.7] - 2026-12-22
+- Fix S3 deprecation warnings when downloading build artifacts. Older AWS SDK versions remain supported.
+- Fix the Rails detection spec and declare Action Pack as a test dependency.
+
 ## [6.0.6] - 2025-11-06
 - Fix Zeitwerk 2.7 compatibility and add Ruby 3.4+ dependencies
 
