@@ -120,17 +120,45 @@ module Jets::Core
 
   # Read the project name without evaluating config/application.rb twice.
   def parsed_project_name
-    lines = IO.readlines("#{Jets.root}/config/application.rb")
-    project_name_line = lines.find { |l| l =~ /config\.project_name.*=/ && l !~ /^\s+#/ }
-    if project_name_line
-      parsed = project_name_line.gsub(/.*=/, "").strip
-      # The +? makes it non-greedy
-      # See: https://ruby-doc.org/core-2.5.1/Regexp.html#class-Regexp-label-Repetition
-      md = parsed.match(/['"](.+?)['"]/)
-      md ? md[1] : raise("Unable to parse project name from config/application.rb: #{project_name_line}")
+    require "ripper"
+    source = File.read(Jets.root.join("config/application.rb"))
+    tree = Ripper.sexp(source) or raise ArgumentError, "Check Ruby syntax in config/application.rb"
+    names = []
+    collect_app_names(tree, names)
+    if names.uniq.size > 1
+      raise ArgumentError, "Conflicting app names in config/application.rb. Set config.app.name once."
     end
+    names.first
   end
   memoize :parsed_project_name
+
+  # Match actual assignments, ignoring comments, strings and config.app.domain.
+  def collect_app_names(node, names)
+    if [:assign, :opassign].include?(node.first) && app_name_field?(node[1])
+      case node.last
+      in [:string_literal, [:string_content, [:@tstring_content, name, _]]]
+        names << name
+      else
+        raise ArgumentError, "Set config.app.name to a literal string in config/application.rb."
+      end
+    else
+      node.each { |child| collect_app_names(child, names) if child.is_a?(Array) }
+    end
+  end
+
+  def app_name_field?(field)
+    receiver = case field
+    in [:field, config, _, [:@ident, "project_name", _]]
+      config
+    in [:field, [:call, config, _, [:@ident, "app", _]], _, [:@ident, "name", _]]
+      config
+    else
+      return false
+    end
+    # Bare config, a block parameter, or a qualified call such as Jets.config.
+    [:vcall, :var_ref, :call].include?(receiver.first) && receiver.last[1] == "config"
+  end
+  private :collect_app_names, :app_name_field?
 
   # Load all application base classes and project classes
   def boot

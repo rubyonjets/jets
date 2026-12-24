@@ -1,6 +1,6 @@
 module Demo
   class Application < Jets::Application
-    config.project_name = "demo"
+    config.app.name = "demo"
     # config.extra = 2
     # config.autoload_paths = []
 

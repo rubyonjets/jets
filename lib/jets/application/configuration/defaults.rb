@@ -33,6 +33,15 @@ class Jets::Application::Configuration < ::Jets::Engine::Configuration
       :routes,
       :s3_event
 
+    # Jets 5 and early Jets 7 apps use the same setting under its old name.
+    def project_name
+      app.name
+    end
+
+    def project_name=(value)
+      app.name = value
+    end
+
     # Jets 5 generated this setting for job-only apps.
     class LegacyPrewarm
       def enable=(value)
