@@ -1,5 +1,12 @@
 # Jets Changelog
 
+## [7.0.0.rc.2] - 2026-12-23
+
+New apps use `config.app.name`. Existing `config.project_name` settings still
+work. Keep the same value to preserve your stack name.
+
+[Release notes](https://rubyonjets.com/docs/v7/releases/#gem-7-0-0-rc-2)
+
 ## [7.0.0.rc.1] - 2026-12-22
 
 **The Return of the Ruby Serverless Framework**
