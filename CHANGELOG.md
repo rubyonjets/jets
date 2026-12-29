@@ -1,5 +1,10 @@
 # Jets Changelog
 
+## [7.0.0]
+
+Jets 7 release. Use the standalone Jets CLI v7.0.0 with the
+Ruby framework.
+
 ## [7.0.0.rc.2] - 2026-12-23
 
 New apps use `config.app.name`. Existing `config.project_name` settings still

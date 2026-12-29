@@ -6,10 +6,10 @@ functions and event sources. The framework exports the app definition.
 The Go CLI packages the app and deploys a CloudFormation stack for each
 environment. Install the CLI separately to run `jets`.
 
-### Try the release candidate
+### Try Jets 7
 
 With Ruby 3.4 or 4.0 and Bundler installed, run these commands outside an
-existing project. The CLI selects the matching prerelease framework gem.
+existing project. The CLI selects the latest stable Jets 7 gem.
 
     curl -fsSL https://rubyonjets.com/install.sh | sh
     export PATH="$HOME/.local/bin:$PATH"
