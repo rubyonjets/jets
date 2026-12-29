@@ -1,9 +1,11 @@
 # Jets Changelog
 
-## [7.0.0]
+## [7.0.0] - 2026-12-28
 
 Jets 7 release. Use the standalone Jets CLI v7.0.0 with the
 Ruby framework.
+
+[Release notes](https://rubyonjets.com/docs/v7/releases/#gem-7-0-0)
 
 ## [7.0.0.rc.2] - 2026-12-23
 
