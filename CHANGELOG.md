@@ -2,10 +2,11 @@
 
 ## [7.0.0] - 2026-12-28
 
-Jets 7 release. Use the standalone Jets CLI v7.0.0 with the
-Ruby framework.
+**The Return of the Ruby Serverless Framework**
 
-[Release notes](https://rubyonjets.com/docs/v7/releases/#gem-7-0-0)
+[What's new in Jets 7](https://rubyonjets.com/docs/v7/whats-new/) ·
+[Release notes](https://rubyonjets.com/docs/v7/releases/#gem-7-0-0) ·
+[Migration guide](https://rubyonjets.com/docs/v7/migration/)
 
 ## [7.0.0.rc.2] - 2026-12-23
 
@@ -16,11 +17,8 @@ work. Keep the same value to preserve your stack name.
 
 ## [7.0.0.rc.1] - 2026-12-22
 
-**The Return of the Ruby Serverless Framework**
-
-[What's new in Jets 7](https://rubyonjets.com/docs/v7/whats-new/) ·
-[Release notes](https://rubyonjets.com/docs/v7/releases/) ·
-[Migration guide](https://rubyonjets.com/docs/v7/migration/)
+The first Jets 7 release candidate paired the Ruby framework with the
+standalone Jets CLI v7.0.0-rc.12.
 
 ## [6.0.7] - 2026-12-22
 - Fix S3 deprecation warnings when downloading build artifacts. Older AWS SDK versions remain supported.
