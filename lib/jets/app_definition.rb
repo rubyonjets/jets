@@ -88,9 +88,16 @@ class Jets::AppDefinition
       data[:web][:auth_type] = auth
     end
     edge = Jets.config.cloudfront
+    cache_keys = %i[cache_paths cache_viewer_paths cache_include_cookies cache_exclude_cookies]
     unless edge.is_a?(Hash) && [true, false].include?(edge[:enabled]) &&
-        (edge.keys - %i[enabled domain certificate_arn hosted_zone_id external_aliases]).empty?
-      raise Jets::Error, "Set config.cloudfront.enabled to true or false. Optional settings are domain, certificate_arn, hosted_zone_id and external_aliases."
+        (edge.keys - cache_keys - %i[enabled domain certificate_arn hosted_zone_id external_aliases]).empty?
+      raise Jets::Error, "Check config.cloudfront settings and set enabled to true or false."
+    end
+    cache_keys.each do |key|
+      next unless edge.key?(key)
+      unless edge[key].is_a?(Array) && edge[key].all?(String)
+        raise Jets::Error, "Set config.cloudfront.#{key} to an array of strings."
+      end
     end
     if edge.key?(:external_aliases) && !(edge[:external_aliases].is_a?(Array) && edge[:external_aliases].all?(String))
       raise Jets::Error, "Set config.cloudfront.external_aliases to an array of hostnames."
@@ -98,7 +105,7 @@ class Jets::AppDefinition
     if edge[:enabled]
       data[:web][:cloudfront] = edge.except(:enabled)
     elsif edge.except(:enabled).any?
-      raise Jets::Error, "Set config.cloudfront.enabled to true before configuring a custom domain."
+      raise Jets::Error, "Set config.cloudfront.enabled to true before configuring CloudFront options."
     end
     layers = Jets.config.lambda.layers
     supplied = Jets.config.lambda.layer_gems || {}
