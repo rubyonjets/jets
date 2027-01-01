@@ -1,5 +1,16 @@
 # Jets Changelog
 
+## [7.0.1] - 2027-01-01
+
+Configure CloudFront caching for public files or pages that vary by visitor.
+Use `cache_include_cookies` or `cache_exclude_cookies` to choose which cookies
+reach your app on viewer paths. Caching stays off by default.
+
+Use Jets CLI v7.0.1 or later to deploy these settings.
+
+[CloudFront guide](https://rubyonjets.com/docs/v7/cloudfront/) ·
+[Release notes](https://rubyonjets.com/docs/v7/releases/#gem-7-0-1)
+
 ## [7.0.0] - 2026-12-28
 
 **The Return of the Ruby Serverless Framework**
